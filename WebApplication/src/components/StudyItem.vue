@@ -118,7 +118,7 @@ export default {
             allLabels: state => state.labels.allLabels
         }),
         modalitiesInStudyForDisplay() {
-            if (this.study.RequestedTags.ModalitiesInStudy) {
+            if (this.study.RequestedTags?.ModalitiesInStudy) {
                 return this.study.RequestedTags.ModalitiesInStudy.split('\\').join(',');
             } else {
                 return "";
@@ -164,39 +164,23 @@ export default {
                 return seriesCount;
             }
         },
-        hasPdfReportIconColumn() {
-            return this.studiesSourceType == SourceType.LOCAL_ORTHANC && this.uiOptions.EnableReportQuickButton;
-        },
         hasPdfReportIconPlaceholder() {
-            return this.hasPdfReportIconColumn && !this.hasPdfReportIcon;
+            return this.studiesSourceType == SourceType.LOCAL_ORTHANC && this.uiOptions.EnableReportQuickButton && !this.hasPdfReportIcon;
         },
         hasPdfReportIcon() {
-            return this.study.RequestedTags.SOPClassesInStudy && this.study.RequestedTags.SOPClassesInStudy.indexOf("1.2.840.10008.5.1.4.1.1.104.1") != -1 && this.uiOptions.EnableReportQuickButton;
-        },
-        hasPrimaryViewerColumn() {
-            return this.studiesSourceType == SourceType.LOCAL_ORTHANC && this.uiOptions.EnableViewerQuickButton;
+            return this.study.RequestedTags?.SOPClassesInStudy && this.study.RequestedTags?.SOPClassesInStudy.indexOf("1.2.840.10008.5.1.4.1.1.104.1") != -1 && this.uiOptions.EnableReportQuickButton;
         },
         hasPrimaryViewerIconPlaceholder() {
-            return this.hasPrimaryViewerColumn && !this.hasPrimaryViewerIcon;
+            return this.studiesSourceType == SourceType.LOCAL_ORTHANC && this.uiOptions.EnableViewerQuickButton && !this.hasPrimaryViewerIcon;
         },
         hasPrimaryViewerIcon() {
-            return this.hasPrimaryViewerColumn && this.primaryViewerUrl;
+            return this.studiesSourceType == SourceType.LOCAL_ORTHANC && this.primaryViewerUrl && this.uiOptions.EnableViewerQuickButton;
         },
         primaryViewerUrl() {
             return resourceHelpers.getPrimaryViewerUrl("study", this.study.ID, this.study.MainDicomTags.StudyInstanceUID);
         },
         primaryViewerTokenType() {
             return resourceHelpers.getPrimaryViewerTokenType();
-        },
-        colSpanStudyDetails() {
-            let span = this.uiOptions.StudyListColumns.length + 1; // +1 for the 'checkbox'
-            if (this.hasPrimaryViewerColumn) {
-                span++;
-            }
-            if (this.hasPdfReportIconColumn) {
-                span++;
-            }
-            return span;
         }
     },
     components: { SeriesList, StudyDetails, TokenLinkButton }
@@ -206,7 +190,7 @@ export default {
 
 <template>
     <tbody>
-        <tr v-if="loaded" :class="{ 'study-row-collapsed': !expanded, 'study-row-expanded': expanded, 'study-row-show-labels': showLabels }">
+        <tr v-if="loaded" :class="{ 'study-row-collapsed': !expanded, 'study-row-expanded': expanded, 'study-row-show-labels': showLabels }" @dblclick="doubleClicked">
             <td>
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" v-model="selected" @click="clickedSelect">
@@ -244,9 +228,6 @@ export default {
                 <span v-else-if="columnTag == 'PatientID'" data-bs-toggle="tooltip"
                     v-bind:title="study.PatientMainDicomTags.PatientID">{{ study.PatientMainDicomTags.PatientID }}
                 </span>
-                <span v-else-if="columnTag == 'PatientSex'" data-bs-toggle="tooltip"
-                    v-bind:title="study.PatientMainDicomTags.PatientSex">{{ study.PatientMainDicomTags.PatientSex }}
-                </span>
                 <span v-else-if="columnTag == 'PatientName'" data-bs-toggle="tooltip"
                     v-bind:title="formattedPatientName">{{ formattedPatientName }}
                 </span>
@@ -275,17 +256,15 @@ export default {
         </tr>
         <tr v-show="showLabels">
             <td></td>
-            <td v-if="hasPrimaryViewerColumn"></td>
-            <td v-if="hasPdfReportIconColumn"></td>
-            <td :colspan="uiOptions.StudyListColumns.length" class="label-row">
+            <td colspan="100%" class="label-row">
                 <span v-for="label in study.Labels" :key="label" class="label badge">{{ label }}</span>
                 <span v-if="!hasLabels">&nbsp;</span>
             </td>
         </tr>
         <tr v-show="loaded" class="collapse"
-            :class="{ 'study-details-expanded': expanded }"
+            :class="{ 'study-details-collapsed': !expanded, 'study-details-expanded': expanded }"
             v-bind:id="'study-details-' + this.studyId" ref="study-collapsible-details">
-            <td v-if="loaded && expanded" :colspan="colSpanStudyDetails">
+            <td v-if="loaded && expanded" colspan="100">
                 <StudyDetails :studyId="this.studyId" :studyMainDicomTags="this.study.MainDicomTags"
                     :patientMainDicomTags="this.study.PatientMainDicomTags" :labels="this.study.Labels" @deletedStudy="onDeletedStudy"></StudyDetails>
             </td>

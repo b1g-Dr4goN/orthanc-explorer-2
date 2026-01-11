@@ -36,8 +36,7 @@ export default {
             configuration: state => state.configuration,
             studiesSourceType: state => state.studies.sourceType,
             studiesRemoteSource: state => state.studies.remoteSource,
-            hasExtendedFind: state => state.configuration.hasExtendedFind,
-            installedPlugins: state => state.configuration.installedPlugins
+            hasExtendedFind: state => state.configuration.hasExtendedFind
         }),
         customLogoUrl() {
             if (this.hasCustomLogo && this.configuration.customLogoUrl) {
@@ -54,9 +53,6 @@ export default {
         },
         hasAccessToSettings() {
             return this.uiOptions.EnableSettings;
-        },
-        hasAccessToWorklists() {
-            return "orthanc-worklists" in this.installedPlugins && this.installedPlugins["orthanc-worklists"].Enabled && this.uiOptions.EnableWorklists;
         },
         hasAccessToSettingsLabelsAndPermissions() {
             return this.hasAccessToSettings && this.uiOptions.EnablePermissionsEdition;
@@ -245,11 +241,7 @@ export default {
                             </router-link>
                         </li>
                     </ul>
-                    <li v-if="hasAccessToWorklists" class="d-flex align-items-center fix-router-link">
-                        <router-link class="router-link" to="/worklists">
-                            <i class="fa fa-list fa-lg menu-icon"></i>{{ $t('worklists.side_bar_title') }}
-                        </router-link>
-                    </li>
+
                     <li v-if="hasAccessToSettings" class="d-flex align-items-center" data-bs-toggle="collapse"
                         data-bs-target="#settings-list">
                         <i class="fa fa-cogs fa-lg menu-icon"></i>{{ $t('settings.title') }}

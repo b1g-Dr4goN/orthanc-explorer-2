@@ -182,17 +182,10 @@ export default {
         return response.data;
     },
     async findPatient(patientId) {
-        // note: we don't use tools/lookup since it is case insensitive ! https://discourse.orthanc-server.org/t/possible-bug-when-changing-casings-in-patientid-using-explorer2/6124
-        const response = (await axios.post(orthancApiUrl + "tools/find", {
-            "Level": "Patient",
-            "Expand": true,
-            "CaseSensitive": true,
-            "Query": {
-                "PatientID": patientId
-            }
-        }));
+        const response = (await axios.post(orthancApiUrl + "tools/lookup", patientId));
         if (response.data.length == 1) {
-            return response.data[0];
+            const patient = (await axios.get(orthancApiUrl + "patients/" + response.data[0]['ID']));
+            return patient.data;
         } else {
             return null;
         }
@@ -662,18 +655,6 @@ export default {
             return (await axios.get(orthancApiUrl + "auth/audit-logs?" + getArguments.toString())).data;
         }
     },
-    async getWorklists() {
-        return (await axios.get(orthancApiUrl + "worklists?format=Full")).data;
-    },
-    async deleteWorklist(worklistId) {
-        await axios.delete(orthancApiUrl + "worklists/" + worklistId);
-    },
-    async createWorklist(wlTags) {
-        return (await axios.post(orthancApiUrl + "worklists/create", {"Tags": wlTags})).data;
-    },
-    async updateWorklist(worklistId, wlTags) {
-        return (await axios.put(orthancApiUrl + "worklists/" + worklistId, {"Tags": wlTags})).data;
-    },
 
     ////////////////////////////////////////// HELPERS
     getOsimisViewerUrl(level, resourceOrthancId) {
@@ -690,9 +671,6 @@ export default {
         } else {
             return orthancApiUrl + 'volview/index.html?names=[archive.zip]&' + urls;
         }
-    },
-    getExportToNiftiUrl(level, resourceOrthancId) {
-        return orthancApiUrl + this.pluralizeResourceLevel(level) + '/' + resourceOrthancId + '/nifti';
     },
     getWsiViewerUrl(seriesOrthancId) {
         return orthancApiUrl + 'wsi/app/viewer.html?series=' + seriesOrthancId;
@@ -736,21 +714,6 @@ export default {
         } else {
             return null;
         }
-    },
-    getStlViewerUrl(orthancId) {
-        return orthancApiUrl + 'stl/app/o3dv.html?instance=' + orthancId;
-        // stl/app/o3dv.html
-        // stl/app/three.html
-    },
-   getWeasisViewerUrl(resourceDicomUid) {
-        const dicomWebRootUrl = new URL(orthancApiUrl + "dicom-web", window.location.origin);
-        const parts = ["$dicom:rs", "--url", `"${dicomWebRootUrl.toString()}"`, "-r", `"studyUID=${resourceDicomUid}"`];
-        const url = "weasis://?" + parts.map(v => encodeURIComponent(v)).join("+");
-        return url
-    },
-    getWeasisViewerUrlForBulkStudies(studiesDicomIds) {
-        const studyUids = studiesDicomIds.join(",");
-        return this.getWeasisViewerUrl(studyUids);
     },
     getInstancePreviewUrl(orthancId) {
         return orthancApiUrl + "instances/" + orthancId + "/preview";

@@ -31,9 +31,9 @@ export default {
     },
     async mounted() {
         this.samePatientStudiesCount = (await api.getSamePatientStudies(this.patientMainDicomTags, this.uiOptions.ShowSamePatientStudiesFilter)).length;
-        this.studyMainDicomTagsLocalCopy = {...this.studyMainDicomTags}; // make a copy to be able to modify it
-        await this.reloadSeriesList();
+        this.reloadSeriesList();
         this.hasLoadedSamePatientsStudiesCount = true;
+        this.studyMainDicomTagsLocalCopy = {...this.studyMainDicomTags}; // make a copy to be able to modify it
 
         if (this.studiesSourceType == SourceType.REMOTE_DICOM || this.studiesSourceType == SourceType.REMOTE_DICOM_WEB) {
             this.remoteStudyFoundLocally = (await api.studyExists(this.studyMainDicomTagsLocalCopy.StudyInstanceUID));
@@ -125,12 +125,8 @@ export default {
                     "NumberOfSeriesRelatedInstances": "",
                     "Modality": "",
                     "SeriesDescription": "",
-                    "SeriesNumber": "",
-                    "SeriesDate": "",
-                    "SeriesTime": "",
-                    "BodyPartExamined": "",
-                    "ProtocolName": ""
-                },
+                    "SeriesNumber": ""
+                    },
                     false /* isUnique */));
                 this.studySeries = remoteSeries.map(s => { return {
                     "ID": s["SeriesInstanceUID"],

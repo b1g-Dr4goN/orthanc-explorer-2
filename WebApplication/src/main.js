@@ -85,11 +85,10 @@ axios.get('../api/pre-login-configuration').then((config) => {
 
             // keycloak includes state, code and session_state -> the router does not like them -> remove them
             const params = new URLSearchParams(router.currentRoute.value.fullPath);
-            params.delete('session_state');
             params.delete('state');
             params.delete('code');
-            params.delete('iss');
-            const cleanedRoute = decodeURIComponent(params.toString()).replace(/=$/, ''); // remove trailing '='
+            params.delete('session_state');
+            const cleanedRoute = decodeURIComponent(params.toString()).replace('/=', '/');
             console.log("App mounted, moving to cleaned route ", cleanedRoute);
             await router.push(cleanedRoute);
 
@@ -111,29 +110,22 @@ axios.get('../api/pre-login-configuration').then((config) => {
 
             }, 60000)
 
-        }).catch((e) => {
-            console.log("Could not connect to Keycloak", e);
+        }).catch(() => {
+            console.log("Could not connect to Keycloak");
         });
     } else {
-        router.isReady().then(() => {
-            console.log("opening OE2 with router=", router.currentRoute.value);
-            // If there is a param with a token in the params, use it as a header in subsequent calls to the Orthanc API
+        // If there is a param with a token in the params, use it as a header in subsequent calls to the Orthanc API
+        const params = new URLSearchParams(window.location.search);
 
-            for (let paramName of VALID_TOKEN_PARAMS) {
+        for (let paramName of VALID_TOKEN_PARAMS) {
+            const paramValue = params.get(paramName);
 
-                if (paramName in router.currentRoute.value.query) {
-                    const paramValue = router.currentRoute.value.query[paramName];
-                    if (!paramValue) {
-                        continue;
-                    }
+            if (!paramValue) continue;
 
-                    console.log("found auth token in url: ", paramName, paramValue);
-                    localStorage.setItem(paramName, paramValue);
-                    orthancApi.updateAuthHeader(paramName);
-                }
-            }
+            localStorage.setItem(paramName, paramValue);
+            orthancApi.updateAuthHeader(paramName);
+        }
 
-            app.mount('#app');
-        });
+        app.mount('#app')
     }
 });

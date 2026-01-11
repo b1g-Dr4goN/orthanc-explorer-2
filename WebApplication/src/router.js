@@ -2,14 +2,26 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import Settings from './components/Settings.vue'
 import SettingsLabels from './components/SettingsLabels.vue'
 import SettingsPermissions from './components/SettingsPermissions.vue'
-import Worklists from './components/Worklists.vue'
 import AuditLogs from './components/AuditLogs.vue'
 import StudyList from './components/StudyList.vue'
-import SideBar from './components/SideBar.vue'
+import MySideBar from './components/MyOrthanc/MySideBar.vue'
+import MyEventList from './components/MyOrthanc/MyEventList.vue'
+import MyStudyList from './components/MyOrthanc/MyStudyList.vue'
+// import SideBar from './components/SideBar.vue'
 import NotFound from './components/NotFound.vue'
 import { baseOe2Url } from "./globalConfigurations"
 
 console.log('Base URL for router: ', baseOe2Url);
+
+function removeKeyCloakStates(to, from, next) {
+  if (to.path.includes("&state=")) {
+    // the router does not recognize the &state=... after a redirect from KeyCloak -> simply block it (it works but I don't really understand why !)
+    console.log("removeKeyCloakStates", to, from);
+    next(false);
+  } else {
+    next();
+  }
+}
 
 export const router = createRouter({
   history: createWebHashHistory(baseOe2Url),
@@ -18,31 +30,44 @@ export const router = createRouter({
       path: '/',
       alias: '/index.html',
       components: {
-        SideBarView: SideBar,
+        SideBarView: MySideBar,
         ContentView: StudyList,
       },
       name: 'home'
     },
     {
+      path: '/my-event-queue',
+      components: {
+        SideBarView: MySideBar,
+        ContentView: MyEventList,
+      },
+    },
+    {
+      path: '/my-study-list',
+      components: {
+        SideBarView: MySideBar,
+        ContentView: MyStudyList,
+      },
+    },
+    {
+      path: '/my-study-list/filtered-studies',
+      components: {
+        SideBarView: MySideBar,
+        ContentView: MyStudyList,
+      }
+    },
+    {
       path: '/filtered-studies',
       components: {
-        SideBarView: SideBar,
+        SideBarView: MySideBar,
         ContentView: StudyList,
       },
       name: 'local-studies-list'
     },
     {
-      path: '/worklists',
-      components: {
-        SideBarView: SideBar,
-        ContentView: Worklists,
-      },
-      name: 'worklists'
-    },
-    {
       path: '/settings',
       components: {
-        SideBarView: SideBar,
+        SideBarView: MySideBar,
         ContentView: Settings,
       },
       name: 'settings'
@@ -50,7 +75,7 @@ export const router = createRouter({
     {
       path: '/settings-labels',
       components: {
-        SideBarView: SideBar,
+        SideBarView: MySideBar,
         ContentView: SettingsLabels,
       },
       name: 'settings-labels'
@@ -58,7 +83,7 @@ export const router = createRouter({
     {
       path: '/settings-permissions',
       components: {
-        SideBarView: SideBar,
+        SideBarView: MySideBar,
         ContentView: SettingsPermissions,
       },
       name: 'settings-permissions'
@@ -66,15 +91,16 @@ export const router = createRouter({
     {
       path: '/audit-logs',
       components: {
-        SideBarView: SideBar,
+        SideBarView: MySideBar,
         ContentView: AuditLogs,
       },
       name: 'audit-logs'
     },
     {
       path: '/:pathMatch(.*)',
+      beforeEnter: removeKeyCloakStates,
       components: {
-        SideBarView: SideBar,
+        SideBarView: MySideBar,
         ContentView: NotFound,
       },
       name: 'keycloak-path-match'
